@@ -1,27 +1,44 @@
-import { Controller, Get, Query, Param, Post, Body, Put } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  Body,
+  Put,
+  Delete,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { ProfileDto } from './dto/profile.dto';
+import { ProfilesService } from './profiles.service';
 
 @Controller('profiles')
 export class ProfilesController {
+  constructor(private readonly profilesService: ProfilesService) {}
   // GET /profiles
   @Get()
-  findAll(@Query('location') location: string) {
-    return [{ location }];
+  findAll() {
+    return this.profilesService.findAll();
   }
   // GET /profiles/:id
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return { id };
+    return this.profilesService.findOne(id);
   }
   // POST /profiles
   @Post()
-  create(@Body() body: ProfileDto) {
-    return { name: body.name, description: body.description };
+  create(@Body() profile: ProfileDto) {
+    return this.profilesService.create(profile);
   }
   // PUT /profiles/:id
   @Put(':id')
   update(@Param('id') id: string, @Body() updateProfileDto: ProfileDto) {
-    return { id, ...updateProfileDto };
+    return this.profilesService.update(id, updateProfileDto);
   }
   // DELETE /profiles/:id
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id') id: string) {
+    this.profilesService.remove(id);
+  }
 }
